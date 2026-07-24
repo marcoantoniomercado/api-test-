@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat Code Coverage">
+        <Configuration>
+          <Format>cobertura</Format>
+          <Include>[ProductosApi]*</Include>
+          <!-- Razor genera defensas internas de Tag Helpers no controlables
+               por la aplicación. Las vistas se prueban mediante HTTP. -->
+          <ExcludeByFile>**/obj/**,**/Views/**/*.cshtml</ExcludeByFile>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>

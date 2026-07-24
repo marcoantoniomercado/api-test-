@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    name: Build, test and coverage
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore
+        run: dotnet restore Productos.sln
+
+      - name: Verify format
+        run: dotnet format Productos.sln --verify-no-changes --no-restore
+
+      - name: Build
+        run: dotnet build Productos.sln --configuration Release --no-restore
+
+      - name: Test with 100% coverage
+        run: >
+          dotnet test Productos.sln
+          --configuration Release
+          --no-build
+          --collect:"XPlat Code Coverage"
+          --settings coverage.runsettings
+          --results-directory TestResults
+          --logger "trx;LogFileName=tests.trx"
+
+      - name: Enforce coverage threshold
+        shell: pwsh
+        run: ./scripts/Verify-Coverage.ps1
+
+      - name: Upload test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults
+          if-no-files-found: error

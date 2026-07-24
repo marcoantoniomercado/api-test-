@@ -1,0 +1,289 @@
+{
+  "info": {
+    "_postman_id": "cb861ffc-3372-4c85-91fe-3b9d39fb9055",
+    "name": "Productos API - CRUD completo",
+    "description": "Consume y valida todos los servicios REST de Productos API.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5290"
+    },
+    {
+      "key": "productoId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1 - POST crear producto",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Teclado mecánico\",\n  \"precio\": 49990.90,\n  \"stock\": 12\n}"
+        },
+        "url": "{{baseUrl}}/api/productos"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Responde 201 Created', () => pm.response.to.have.status(201));",
+              "pm.test('Incluye encabezado Location', () => pm.expect(pm.response.headers.has('Location')).to.be.true);",
+              "const producto = pm.response.json();",
+              "pm.test('Asigna un ID', () => pm.expect(producto.id).to.be.above(0));",
+              "pm.test('Cumple el contrato de respuesta', () => {",
+              "  pm.expect(producto).to.have.all.keys('id', 'nombre', 'precio', 'stock');",
+              "  pm.expect(producto.nombre).to.eql('Teclado mecánico');",
+              "  pm.expect(pm.response.headers.get('Location')).to.match(/\\/api\\/productos\\/\\d+$/);",
+              "});",
+              "pm.collectionVariables.set('productoId', producto.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 - GET todos los productos",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/productos"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Responde 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Devuelve un arreglo con el producto', () => {",
+              "  const productos = pm.response.json();",
+              "  pm.expect(productos).to.be.an('array');",
+              "  pm.expect(productos.some(p => p.id == pm.collectionVariables.get('productoId'))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3 - GET producto por ID",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/productos/{{productoId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Responde 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Devuelve el producto correcto', () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get('productoId'))));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4 - PUT actualizar producto",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Teclado mecánico RGB\",\n  \"precio\": 54990.90,\n  \"stock\": 8\n}"
+        },
+        "url": "{{baseUrl}}/api/productos/{{productoId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Responde 204 No Content', () => pm.response.to.have.status(204));",
+              "pm.test('No devuelve cuerpo', () => pm.expect(pm.response.text()).to.be.empty);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5 - GET comprobar actualización",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/productos/{{productoId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Responde 200 OK', () => pm.response.to.have.status(200));",
+              "const producto = pm.response.json();",
+              "pm.test('Persistió los cambios', () => {",
+              "  pm.expect(producto.nombre).to.eql('Teclado mecánico RGB');",
+              "  pm.expect(producto.stock).to.eql(8);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6 - DELETE eliminar producto",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/productos/{{productoId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Responde 204 No Content', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7 - GET comprobar eliminación",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/productos/{{productoId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Responde 404 Not Found', () => pm.response.to.have.status(404));",
+              "pm.test('Devuelve Problem Details', () => {",
+              "  const problem = pm.response.json();",
+              "  pm.expect(problem.title).to.eql('Producto no encontrado');",
+              "  pm.expect(problem.status).to.eql(404);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "8 - POST datos inválidos",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"\",\n  \"precio\": 0,\n  \"stock\": -1\n}"
+        },
+        "url": "{{baseUrl}}/api/productos"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Responde 400 Bad Request', () => pm.response.to.have.status(400));",
+              "pm.test('Devuelve errores de validación', () => {",
+              "  const problem = pm.response.json();",
+              "  pm.expect(problem.errors).to.be.an('object').and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "9 - PUT producto inexistente",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Producto inexistente\",\n  \"precio\": 1000,\n  \"stock\": 1\n}"
+        },
+        "url": "{{baseUrl}}/api/productos/9999"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Responde 404 Not Found', () => pm.response.to.have.status(404));",
+              "pm.test('Usa application/problem+json', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 - DELETE producto inexistente",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/productos/9999"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Responde 404 Not Found', () => pm.response.to.have.status(404));",
+              "pm.test('Describe el identificador faltante', () => pm.expect(pm.response.json().detail).to.include('9999'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 - POST JSON malformado",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombre\":"
+        },
+        "url": "{{baseUrl}}/api/productos"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Responde 400 Bad Request', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
