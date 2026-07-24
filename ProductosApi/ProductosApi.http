@@ -1,0 +1,33 @@
+@host = http://localhost:5290
+@productoId = 1
+
+### Listar productos
+GET {{host}}/api/productos
+Accept: application/json
+
+### Obtener producto por ID
+GET {{host}}/api/productos/{{productoId}}
+Accept: application/json
+
+### Crear producto
+POST {{host}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Teclado mecánico",
+  "precio": 49990.90,
+  "stock": 12
+}
+
+### Actualizar producto (el ID solo pertenece a la URL)
+PUT {{host}}/api/productos/{{productoId}}
+Content-Type: application/json
+
+{
+  "nombre": "Teclado mecánico RGB",
+  "precio": 54990.90,
+  "stock": 8
+}
+
+### Eliminar producto
+DELETE {{host}}/api/productos/{{productoId}}

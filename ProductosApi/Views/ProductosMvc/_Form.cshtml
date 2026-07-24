@@ -1,0 +1,18 @@
+@model Producto
+
+<div asp-validation-summary="ModelOnly"></div>
+<label>
+    Nombre
+    <input asp-for="Nombre" />
+    <span asp-validation-for="Nombre"></span>
+</label>
+<label>
+    Precio
+    <input asp-for="Precio" />
+    <span asp-validation-for="Precio"></span>
+</label>
+<label>
+    Stock
+    <input asp-for="Stock" />
+    <span asp-validation-for="Stock"></span>
+</label>
